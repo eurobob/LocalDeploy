@@ -1,0 +1,11 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Xcode generated when opening the package
+*.xcodeproj/
+DerivedData/
+
+# macOS
+.DS_Store
