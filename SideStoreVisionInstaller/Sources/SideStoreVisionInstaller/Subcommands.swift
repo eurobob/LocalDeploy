@@ -67,10 +67,10 @@ struct Pair: AsyncParsableCommand {
 struct Install: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "install",
-        abstract: "Pair (if needed) and install a SideStoreVision IPA on the Vision Pro."
+        abstract: "Pair (if needed), optionally re-sign with a free Apple ID, and install on the Vision Pro."
     )
 
-    @Argument(help: "Path to a signed SideStoreVision IPA.")
+    @Argument(help: "Path to an IPA. Pre-signed if --apple-id is omitted; otherwise will be re-signed.")
     var ipa: String
 
     @Option(name: .long, help: "Target device UDID. If omitted, the only discovered device is used.")
@@ -79,10 +79,16 @@ struct Install: AsyncParsableCommand {
     @Flag(name: .long, help: "Skip the pair step (assume the device is already paired).")
     var skipPair: Bool = false
 
+    @Option(name: .long, help: "Apple ID to authenticate with. Triggers automatic IPA re-signing.")
+    var appleID: String?
+
+    @Option(name: .long, help: "Anisette server URL. Defaults to https://ani.sidestore.io.")
+    var anisetteURL: String?
+
     func run() async throws {
-        let ipaURL = URL(fileURLWithPath: (ipa as NSString).expandingTildeInPath)
-        guard FileManager.default.fileExists(atPath: ipaURL.path) else {
-            throw AppInstallError.ipaMissing(ipaURL)
+        let inputIPA = URL(fileURLWithPath: (ipa as NSString).expandingTildeInPath)
+        guard FileManager.default.fileExists(atPath: inputIPA.path) else {
+            throw AppInstallError.ipaMissing(inputIPA)
         }
 
         let target = try await resolveDevice(udid: udid)
@@ -105,11 +111,36 @@ struct Install: AsyncParsableCommand {
             }
         }
 
-        Output.step("Installing \(ipaURL.lastPathComponent)…")
+        // Sign-then-install if --apple-id given; otherwise expect pre-signed.
+        let ipaToInstall: URL
+        if let appleID {
+            if let anisetteURL, let url = URL(string: anisetteURL) {
+                AppleAuth.anisetteServer = url
+            }
+            Output.step("Authenticating with Apple ID \(appleID)…")
+            let password = AppleAuthPrompts.readPassword(prompt: "Apple ID password: ")
+            let auth = try await AppleAuth.authenticate(
+                credentials: AuthCredentials(appleID: appleID, password: password),
+                verificationCodeProvider: { AppleAuthPrompts.readVerificationCode() }
+            )
+            Output.success("Authenticated as \(auth.account.firstName) \(auth.account.lastName)")
+
+            let signed = try await SigningPipeline.signForInstall(
+                inputIPA: inputIPA,
+                device: target,
+                deviceName: "Apple Vision Pro",
+                auth: auth
+            )
+            Output.success("Signed: \(signed.url.lastPathComponent) (\(signed.bundleIdentifier))")
+            ipaToInstall = signed.url
+        } else {
+            ipaToInstall = inputIPA
+        }
+
+        Output.step("Installing \(ipaToInstall.lastPathComponent)…")
 
         var lastReportedPct = -1
-        try AppInstall.push(ipa: ipaURL, udid: target) { pct in
-            // Render progress at most once per integer percent (and skip 0).
+        try AppInstall.push(ipa: ipaToInstall, udid: target) { pct in
             guard pct > 0, pct != lastReportedPct else { return }
             lastReportedPct = pct
             Output.info("  \(pct)%")
