@@ -157,41 +157,41 @@ enum SigningPipeline {
         team: ALTTeam,
         session: ALTAppleAPISession
     ) async throws {
-        let registered: [ALTDevice] = try await withCheckedThrowingContinuation { continuation in
-            ALTAppleAPI.shared.fetchDevices(for: team, types: .all, session: session) { devices, error in
-                if let error { continuation.resume(throwing: SigningError.fetchTeamsFailed(error)); return }
-                continuation.resume(returning: devices ?? [])
+        // Apple's dev portal API for fetchDevices doesn't reliably return
+        // Vision Pros when filtering by `.all` (the historical bitmask only
+        // covered iPhone+iPad+AppleTV). Rather than pre-checking, just try
+        // the register call and treat "already registered" (3006) as success
+        // — this is the standard idempotent-registration pattern.
+        do {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                ALTAppleAPI.shared.registerDevice(
+                    name: name,
+                    identifier: identifier,
+                    type: ALTDeviceType.visionpro,
+                    team: team,
+                    session: session
+                ) { _, error in
+                    if let error { continuation.resume(throwing: error); return }
+                    continuation.resume()
+                }
             }
-        }
-        if registered.contains(where: { $0.identifier == identifier }) {
-            Output.info("  already registered.")
-            return
-        }
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            ALTAppleAPI.shared.registerDevice(
-                name: name,
-                identifier: identifier,
-                type: ALTDeviceType.visionpro,
-                team: team,
-                session: session
-            ) { _, error in
-                if let error { continuation.resume(throwing: SigningError.registerDeviceFailed(error)); return }
-                continuation.resume()
+            Output.info("  registered.")
+        } catch let error as NSError {
+            if error.domain == ALTAppleAPIErrorDomain,
+               error.code == ALTAppleAPIError.deviceAlreadyRegistered.rawValue
+            {
+                Output.info("  already registered (via Xcode/AC2 from a prior session).")
+                return
             }
+            throw SigningError.registerDeviceFailed(error)
         }
-        Output.info("  registered.")
     }
 
     private static func fetchOrCreateCertificate(
         team: ALTTeam,
         session: ALTAppleAPISession
     ) async throws -> ALTCertificate {
-        let existing: [ALTCertificate] = try await withCheckedThrowingContinuation { continuation in
-            ALTAppleAPI.shared.fetchCertificates(for: team, session: session) { certs, error in
-                if let error { continuation.resume(throwing: SigningError.fetchCertificatesFailed(error)); return }
-                continuation.resume(returning: certs ?? [])
-            }
-        }
+        let existing = try await fetchCertificates(team: team, session: session)
         // ALTSigner requires a cert with a usable private key; existing
         // certs returned by the API don't carry the private key, so we
         // mint a new one. The Apple Developer portal silently reuses /
@@ -199,10 +199,60 @@ enum SigningPipeline {
         if let cert = existing.first(where: { $0.privateKey != nil }) {
             return cert
         }
+
         let machineName = "SideStoreVisionInstaller (\(Host.current().localizedName ?? "Mac"))"
-        let cert: ALTCertificate = try await withCheckedThrowingContinuation { continuation in
+        do {
+            return try await createCertificate(
+                machineName: machineName,
+                team: team,
+                session: session
+            )
+        } catch let error as SigningError where isCertQuotaConflict(error) {
+            // Apple's per-user iOS Development cert quota is small (~2-3),
+            // and we burn one every time we sign. Old certs from previous
+            // installer runs accumulate. When we hit the quota (7460), revoke
+            // every cert this installer previously minted and try once more.
+            // We deliberately only revoke our own — Xcode-issued or other
+            // tooling's certs are left alone (matched by machine name prefix).
+            let toRevoke = existing.filter { isOurCert($0) }
+            Output.info("    cert quota hit; revoking \(toRevoke.count) prior installer cert(s) and retrying")
+            for cert in toRevoke {
+                try await revokeCertificate(cert, team: team, session: session)
+            }
+            return try await createCertificate(
+                machineName: machineName,
+                team: team,
+                session: session
+            )
+        }
+    }
+
+    private static func fetchCertificates(
+        team: ALTTeam,
+        session: ALTAppleAPISession
+    ) async throws -> [ALTCertificate] {
+        try await withCheckedThrowingContinuation { continuation in
+            ALTAppleAPI.shared.fetchCertificates(for: team, session: session) { certs, error in
+                if let error {
+                    continuation.resume(throwing: SigningError.fetchCertificatesFailed(error))
+                    return
+                }
+                continuation.resume(returning: certs ?? [])
+            }
+        }
+    }
+
+    private static func createCertificate(
+        machineName: String,
+        team: ALTTeam,
+        session: ALTAppleAPISession
+    ) async throws -> ALTCertificate {
+        try await withCheckedThrowingContinuation { continuation in
             ALTAppleAPI.shared.addCertificate(machineName: machineName, to: team, session: session) { cert, error in
-                if let error { continuation.resume(throwing: SigningError.createCertificateFailed(error)); return }
+                if let error {
+                    continuation.resume(throwing: SigningError.createCertificateFailed(error))
+                    return
+                }
                 guard let cert else {
                     continuation.resume(throwing: SigningError.createCertificateFailed(
                         NSError(domain: "SideStoreVisionInstaller", code: -1)
@@ -212,7 +262,45 @@ enum SigningPipeline {
                 continuation.resume(returning: cert)
             }
         }
-        return cert
+    }
+
+    private static func revokeCertificate(
+        _ certificate: ALTCertificate,
+        team: ALTTeam,
+        session: ALTAppleAPISession
+    ) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            ALTAppleAPI.shared.revoke(certificate, for: team, session: session) { _, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                continuation.resume(returning: ())
+            }
+        }
+    }
+
+    /// True if the given cert was minted by a prior run of this installer
+    /// (recognised by the machineName prefix we set on creation).
+    private static func isOurCert(_ cert: ALTCertificate) -> Bool {
+        cert.machineName?.hasPrefix("SideStoreVisionInstaller") ?? false
+    }
+
+    /// Apple returns resultCode 7460 when the per-user dev-cert quota is
+    /// hit. The error gets wrapped twice (SigningError → ALTUnderlying), so
+    /// we walk the chain to find the underlying code.
+    private static func isCertQuotaConflict(_ error: SigningError) -> Bool {
+        guard case .createCertificateFailed(let inner) = error else { return false }
+        let nsError = inner as NSError
+        if nsError.domain == ALTUnderlyingAppleAPIErrorDomain && nsError.code == 7460 {
+            return true
+        }
+        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError,
+           underlying.domain == ALTUnderlyingAppleAPIErrorDomain,
+           underlying.code == 7460 {
+            return true
+        }
+        return false
     }
 
     private static func fetchOrCreateAppID(
