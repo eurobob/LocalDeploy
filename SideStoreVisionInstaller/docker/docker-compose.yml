@@ -1,0 +1,34 @@
+# Linux build environment for SideStoreVisionInstaller.
+#
+# Usage:
+#   docker compose -f docker/docker-compose.yml run --rm build
+#   # then inside the container:
+#   cd /work/installer && swift build 2>&1 | tee /work/build.log
+#
+# The host SideStore checkout *and* the sibling AltSign checkout both get
+# mounted, so swift package manager can resolve `path:` dependencies if we
+# decide to swap the GitHub fork URL for a local path while iterating on
+# the Linux port.
+
+services:
+  build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sidestorevision-installer-linux:dev
+    volumes:
+      # Installer sources (this project).
+      - ../:/work/installer
+      # Sibling AltSign clone — only needed if we switch Package.swift to
+      # a local path dep. Harmless when unused.
+      - ../../../AltSign:/work/AltSign
+      # Cache SPM artifacts across runs.
+      - swift-build-cache:/work/installer/.build
+      - swift-pkg-cache:/root/.swiftpm
+    working_dir: /work/installer
+    tty: true
+    stdin_open: true
+
+volumes:
+  swift-build-cache:
+  swift-pkg-cache:
