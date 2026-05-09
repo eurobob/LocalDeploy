@@ -70,7 +70,7 @@ struct Install: AsyncParsableCommand {
         abstract: "Pair (if needed), optionally re-sign with a free Apple ID, and install on the Vision Pro."
     )
 
-    @Argument(help: "Path to an IPA. Pre-signed if --apple-id is omitted; otherwise will be re-signed.")
+    @Argument(help: "Path to an IPA. Pre-signed if --apple-id is omitted or --skip-resign is set; otherwise will be re-signed.")
     var ipa: String
 
     @Option(name: .long, help: "Target device UDID. If omitted, the only discovered device is used.")
@@ -79,7 +79,10 @@ struct Install: AsyncParsableCommand {
     @Flag(name: .long, help: "Skip the pair step (assume the device is already paired).")
     var skipPair: Bool = false
 
-    @Option(name: .long, help: "Apple ID to authenticate with. Triggers automatic IPA re-signing.")
+    @Flag(name: .long, help: "Skip the re-sign step. Use when the IPA was already signed elsewhere (e.g. by the Linux Rust installer).")
+    var skipResign: Bool = false
+
+    @Option(name: .long, help: "Apple ID to authenticate with. Triggers automatic IPA re-signing unless --skip-resign is set.")
     var appleID: String?
 
     @Option(name: .long, help: "Anisette server URL. Defaults to https://ani.sidestore.io.")
@@ -111,9 +114,10 @@ struct Install: AsyncParsableCommand {
             }
         }
 
-        // Sign-then-install if --apple-id given; otherwise expect pre-signed.
+        // Sign-then-install if --apple-id given AND --skip-resign isn't set;
+        // otherwise expect pre-signed.
         let ipaToInstall: URL
-        if let appleID {
+        if let appleID, !skipResign {
             if let anisetteURL, let url = URL(string: anisetteURL) {
                 AppleAuth.anisetteServer = url
             }
