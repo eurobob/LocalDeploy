@@ -73,3 +73,8 @@ local-build.sh
 
 source-metadata.json
 release-notes.md
+
+# LocalDeploy builder artifacts
+LocalDeployBuilds/
+LocalDeployBuilder/.build/
+LocalDeployBuilder/.swiftpm/

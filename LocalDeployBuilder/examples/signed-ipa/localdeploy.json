@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "displayName": "Spatial Notes",
+    "bundleIdentifier": "com.example.spatialnotes",
+    "platform": "visionOS"
+  },
+  "source": {
+    "origin": "https://git.example.com/acme/spatial-notes.git",
+    "branch": "llm/scene-editor",
+    "commit": "8b1c17c",
+    "manifestPath": "localdeploy.json"
+  },
+  "deployment": {
+    "mode": "signedIPA",
+    "artifact": {
+      "ipaURL": "https://cdn.example.com/acme/spatial-notes/llm-scene-editor.ipa",
+      "sha256": "replace-with-real-sha256",
+      "sizeBytes": 42000000
+    }
+  },
+  "metadata": {
+    "author": "llm-agent",
+    "channel": "visionos-local"
+  }
+}

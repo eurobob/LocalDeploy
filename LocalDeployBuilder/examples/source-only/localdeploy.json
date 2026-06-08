@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "displayName": "Spatial Notes",
+    "bundleIdentifier": "com.example.spatialnotes",
+    "platform": "visionOS"
+  },
+  "source": {
+    "origin": "https://git.example.com/acme/spatial-notes.git",
+    "branch": "llm/scene-editor",
+    "manifestPath": "localdeploy.json"
+  },
+  "deployment": {
+    "mode": "remoteBuild",
+    "remoteBuild": {
+      "endpoint": "https://builder.example.com/localdeploy/builds",
+      "scheme": "SpatialNotes",
+      "configuration": "Debug",
+      "xcodeVersion": "26.0"
+    }
+  },
+  "metadata": {
+    "author": "llm-agent",
+    "channel": "visionos-source"
+  }
+}

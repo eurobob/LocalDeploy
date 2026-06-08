@@ -24,6 +24,11 @@ SideStore's goal is to provide an untethered sideloading experience. It's a comm
 Why iOS 14? Targeting such a recent version of iOS allows us to accelerate development, especially since not many developers have older devices to test on. This is corrobated by the fact that SwiftUI support is much better, allowing us to transistion to a more modern UI codebase.
 ## Project Overview
 
+### LocalDeploy
+This fork is also the LocalDeploy visionOS app-deployment track. The migrated builder lives in `LocalDeployBuilder`, host-verification scripts live in `scripts/localdeploy`, and the architecture notes live in `docs/localdeploy`.
+
+The goal is one visionOS app that builds full app artifacts and installs them through the SideStore-derived signing/provisioning/install pipeline.
+
 ### SideStore
 SideStore is a just regular, sandboxed iOS application. The AltStore app target contains the vast majority of SideStore's functionality, including all the logic for downloading and updating apps through SideStore. SideStore makes heavy use of standard iOS frameworks and technologies most iOS developers are familiar with.
 
