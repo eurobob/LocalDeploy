@@ -10,6 +10,7 @@
 	F10000000000000000000003 /* LocalDeployCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002 /* LocalDeployCore */; };
 	F10000000000000000000004 /* CompilerCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000005 /* CompilerCore */; };
 	F10000000000000000000006 /* CompilerCore in Embed Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000005 /* CompilerCore */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+	F10000000000000000000008 /* CompilerHelperProbe in Embed Executables */ = {isa = PBXBuildFile; productRef = F10000000000000000000009 /* CompilerHelperProbe */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -22,6 +23,17 @@
 			F10000000000000000000006 /* CompilerCore in Embed Frameworks */,
 		);
 		name = "Embed Frameworks";
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	F1000000000000000000000A /* Embed Executables */ = {
+		isa = PBXCopyFilesBuildPhase;
+		buildActionMask = 2147483647;
+		dstPath = "";
+		dstSubfolderSpec = 6;
+		files = (
+			F10000000000000000000008 /* CompilerHelperProbe in Embed Executables */,
+		);
+		name = "Embed Executables";
 		runOnlyForDeploymentPostprocessing = 0;
 	};
 /* End PBXCopyFilesBuildPhase section */
@@ -79,6 +91,7 @@
 				F0000000000000000000000A /* Sources */,
 				F0000000000000000000000C /* Frameworks */,
 				F10000000000000000000007 /* Embed Frameworks */,
+				F1000000000000000000000A /* Embed Executables */,
 				F0000000000000000000000B /* Resources */,
 			);
 			buildRules = (
@@ -93,6 +106,7 @@
 			packageProductDependencies = (
 				F10000000000000000000002 /* LocalDeployCore */,
 				F10000000000000000000005 /* CompilerCore */,
+				F10000000000000000000009 /* CompilerHelperProbe */,
 			);
 			productName = LocalDeploy;
 			productReference = F00000000000000000000003 /* LocalDeploy.app */;
@@ -370,6 +384,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */;
 			productName = CompilerCore;
+		};
+		F10000000000000000000009 /* CompilerHelperProbe */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */;
+			productName = CompilerHelperProbe;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
