@@ -1,5 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct LocalDeployView: View {
     @StateObject private var viewModel = LocalDeployViewModel()
@@ -104,12 +107,28 @@ private struct OnDeviceBuildStatusView: View {
 
 private struct OnDeviceBuildResultView: View {
     let result: OnDeviceBuildResult
+    @State private var copiedBuildOutput = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(result.status.displayName, systemImage: result.status.systemImage)
-                .font(.headline)
-                .foregroundStyle(result.status.tint)
+            HStack(spacing: 12) {
+                Label(result.status.displayName, systemImage: result.status.systemImage)
+                    .font(.headline)
+                    .foregroundStyle(result.status.tint)
+
+                Spacer()
+
+                Button {
+                    Clipboard.copy(result.copyText)
+                    copiedBuildOutput = true
+                } label: {
+                    Label(
+                        copiedBuildOutput ? "Copied" : "Copy Build Output",
+                        systemImage: copiedBuildOutput ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .buttonStyle(.bordered)
+            }
 
             Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
                 GridRow {
@@ -151,6 +170,14 @@ private struct OnDeviceBuildResultView: View {
                 }
             }
         }
+    }
+}
+
+private enum Clipboard {
+    static func copy(_ text: String) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = text
+        #endif
     }
 }
 
@@ -258,7 +285,44 @@ private extension OnDeviceBuildStatus {
     }
 }
 
+private extension OnDeviceBuildResult {
+    var copyText: String {
+        var lines = [
+            "LocalDeploy build output",
+            "Started: \(ISO8601DateFormatter().string(from: startedAt))",
+            "Status: \(status.displayName)",
+            "Project: \(projectName)",
+            "Target: \(targetName)",
+            "Bundle: \(bundleIdentifier)",
+            "Build directory: \(buildDirectory.path)",
+            "App bundle: \(appBundleURL.path)",
+            "IPA: \(ipaURL?.path ?? "<none>")",
+            "",
+            "Stages:"
+        ]
+
+        for stage in stages {
+            lines.append("")
+            lines.append("[\(stage.state.copyLabel)] \(stage.title)")
+            lines.append(stage.detail)
+        }
+
+        return lines.joined(separator: "\n")
+    }
+}
+
 private extension OnDeviceBuildStageState {
+    var copyLabel: String {
+        switch self {
+        case .succeeded:
+            "ok"
+        case .blocked:
+            "blocked"
+        case .failed:
+            "failed"
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .succeeded:

@@ -2,6 +2,7 @@ import Foundation
 import Darwin
 
 private let compilerCoreBlockedExitCode: Int32 = 78
+private let compilerHelperProbeName = "CompilerHelperProbe"
 
 @_cdecl("localdeploy_compile_visionos_app")
 public func localdeploy_compile_visionos_app(
@@ -50,7 +51,10 @@ public func localdeploy_compile_visionos_app(
 private struct CompilerHelperProbe {
     func run(diagnosticsDirectory: URL) -> String {
         guard let helperURL = helperExecutableURL() else {
-            return "Helper probe: CompilerHelperProbe was not found in the app bundle."
+            return """
+            Helper probe: \(compilerHelperProbeName) was not found in the app bundle.
+            \(bundleSearchDiagnostic())
+            """
         }
 
         let stdoutURL = diagnosticsDirectory.appendingPathComponent("compiler-helper-probe.stdout.txt")
@@ -96,7 +100,7 @@ private struct CompilerHelperProbe {
         let stdout = readText(from: stdoutURL)
         let stderr = readText(from: stderrURL)
         return """
-        Helper probe: launched \(helperURL.lastPathComponent) with status \(decodedExitStatus(status)).
+        Helper probe: launched \(helperURL.path) with status \(decodedExitStatus(status)).
         Helper stdout:
         \(stdout.isEmpty ? "<empty>" : stdout)
         Helper stderr:
@@ -105,18 +109,83 @@ private struct CompilerHelperProbe {
     }
 
     private func helperExecutableURL() -> URL? {
+        if let directHit = helperCandidateURLs().first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
+            return directHit
+        }
+
+        return recursiveURLs(named: compilerHelperProbeName).first
+    }
+
+    private func helperCandidateURLs() -> [URL] {
         let bundle = Bundle.main
-        let candidates = [
-            bundle.url(forAuxiliaryExecutable: "CompilerHelperProbe"),
-            bundle.executableURL?.deletingLastPathComponent().appendingPathComponent("CompilerHelperProbe"),
-            bundle.bundleURL.appendingPathComponent("CompilerHelperProbe"),
-            bundle.bundleURL.appendingPathComponent("Executables/CompilerHelperProbe"),
-            bundle.bundleURL.appendingPathComponent("Helpers/CompilerHelperProbe")
+        return [
+            bundle.url(forAuxiliaryExecutable: compilerHelperProbeName),
+            bundle.executableURL?.deletingLastPathComponent().appendingPathComponent(compilerHelperProbeName),
+            bundle.bundleURL.appendingPathComponent(compilerHelperProbeName),
+            bundle.bundleURL.appendingPathComponent("Executables/\(compilerHelperProbeName)"),
+            bundle.bundleURL.appendingPathComponent("Helpers/\(compilerHelperProbeName)"),
+            bundle.bundleURL.appendingPathComponent("Frameworks/\(compilerHelperProbeName)")
+        ].compactMap { $0 }
+    }
+
+    private func bundleSearchDiagnostic() -> String {
+        var lines = [
+            "Bundle URL: \(Bundle.main.bundleURL.path)",
+            "Main executable: \(Bundle.main.executableURL?.path ?? "<nil>")",
+            "Search candidates:"
         ]
 
-        return candidates.compactMap { $0 }.first {
-            FileManager.default.isExecutableFile(atPath: $0.path)
+        for url in helperCandidateURLs() {
+            lines.append(
+                "- \(relativePath(url)): exists=\(FileManager.default.fileExists(atPath: url.path)) executable=\(FileManager.default.isExecutableFile(atPath: url.path))"
+            )
         }
+
+        let matches = recursiveURLs(named: compilerHelperProbeName)
+        lines.append("Recursive matches: \(matches.isEmpty ? "<none>" : "")")
+        for url in matches {
+            lines.append("- \(relativePath(url)): executable=\(FileManager.default.isExecutableFile(atPath: url.path))")
+        }
+
+        let entries = bundleEntries(limit: 120)
+        lines.append("Bundle entries (first \(entries.count)):")
+        for url in entries {
+            lines.append("- \(relativePath(url))")
+        }
+
+        return lines.joined(separator: "\n")
+    }
+
+    private func recursiveURLs(named name: String) -> [URL] {
+        bundleEntries(limit: .max).filter { $0.lastPathComponent == name }
+    }
+
+    private func bundleEntries(limit: Int) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(
+            at: Bundle.main.bundleURL,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        var urls: [URL] = []
+        for case let url as URL in enumerator {
+            urls.append(url)
+            if urls.count >= limit {
+                break
+            }
+        }
+        return urls
+    }
+
+    private func relativePath(_ url: URL) -> String {
+        let root = Bundle.main.bundleURL.standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        if path.hasPrefix(root + "/") {
+            return String(path.dropFirst(root.count + 1))
+        }
+        return path
     }
 
     private func readText(from url: URL) -> String {
