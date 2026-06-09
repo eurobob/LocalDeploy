@@ -7,8 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F10000000000000000000003 /* LocalDeployCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002 /* LocalDeployCore */; };
+	F10000000000000000000003 /* LocalDeployCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002 /* LocalDeployCore */; };
+	F10000000000000000000004 /* CompilerCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000005 /* CompilerCore */; };
+	F10000000000000000000006 /* CompilerCore in Embed Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000005 /* CompilerCore */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+	F10000000000000000000007 /* Embed Frameworks */ = {
+		isa = PBXCopyFilesBuildPhase;
+		buildActionMask = 2147483647;
+		dstPath = "";
+		dstSubfolderSpec = 10;
+		files = (
+			F10000000000000000000006 /* CompilerCore in Embed Frameworks */,
+		);
+		name = "Embed Frameworks";
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F00000000000000000000003 /* LocalDeploy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocalDeploy.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -27,6 +43,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F10000000000000000000003 /* LocalDeployCore in Frameworks */,
+				F10000000000000000000004 /* CompilerCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +78,7 @@
 			buildPhases = (
 				F0000000000000000000000A /* Sources */,
 				F0000000000000000000000C /* Frameworks */,
+				F10000000000000000000007 /* Embed Frameworks */,
 				F0000000000000000000000B /* Resources */,
 			);
 			buildRules = (
@@ -74,6 +92,7 @@
 			name = LocalDeploy;
 			packageProductDependencies = (
 				F10000000000000000000002 /* LocalDeployCore */,
+				F10000000000000000000005 /* CompilerCore */,
 			);
 			productName = LocalDeploy;
 			productReference = F00000000000000000000003 /* LocalDeploy.app */;
@@ -346,6 +365,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */;
 			productName = LocalDeployCore;
+		};
+		F10000000000000000000005 /* CompilerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */;
+			productName = CompilerCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

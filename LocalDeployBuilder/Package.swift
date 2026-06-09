@@ -10,10 +10,12 @@ let package = Package(
     ],
     products: [
         .library(name: "LocalDeployCore", targets: ["LocalDeployCore"]),
+        .library(name: "CompilerCore", type: .dynamic, targets: ["CompilerCore"]),
         .executable(name: "localdeploy-build-plan", targets: ["LocalDeployBuildPlan"])
     ],
     targets: [
         .target(name: "LocalDeployCore"),
+        .target(name: "CompilerCore"),
         .executableTarget(
             name: "LocalDeployBuildPlan",
             dependencies: ["LocalDeployCore"]

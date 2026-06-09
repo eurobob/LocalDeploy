@@ -181,6 +181,10 @@ struct CompilerRuntimeInvoker {
 
         let diagnostics = (try? String(contentsOf: diagnosticsURL, encoding: .utf8))?
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        if exitCode == 78 {
+            return .blocked(diagnostics?.isEmpty == false ? diagnostics! : "Runtime blocked.")
+        }
+
         return .failed(diagnostics?.isEmpty == false ? diagnostics! : "Runtime returned \(exitCode).")
     }
 }
