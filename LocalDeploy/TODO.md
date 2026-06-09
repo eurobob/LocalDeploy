@@ -1,4 +1,4 @@
-# SideStoreVision — TODO
+# LocalDeploy — TODO
 
 Deferred work parked here intentionally. Order is a recommendation, not a hard
 sequence — some can land in parallel.
@@ -25,14 +25,14 @@ sequence — some can land in parallel.
 
 ## Architecture
 
-- **AltStoreCore wiring decision.** SideStoreVision currently ships with a
+- **AltStoreCore wiring decision.** LocalDeploy currently ships with a
   local `Source`/`StoreApp` model duplicating what `AltStoreCore` already
   provides on iOS. Two viable paths:
-  1. Reference `AltStore.xcodeproj` from `SideStoreVision.xcodeproj` and add
+  1. Reference `AltStore.xcodeproj` from `LocalDeploy.xcodeproj` and add
      `xros` + `xrsimulator` to `AltStoreCore.framework`'s `SUPPORTED_PLATFORMS`
      (one-line additive edit on the iOS project — but it does touch their
      pbxproj, so worth checking with upstream first).
-  2. Mirror the `AltStoreCore` target inside `SideStoreVision.xcodeproj` with
+  2. Mirror the `AltStoreCore` target inside `LocalDeploy.xcodeproj` with
      its own `fileSystemSynchronizedRootGroup` pointing at `../AltStoreCore`
      and `../Shared`. Truly zero edits to the iOS project; some duplication
      in target settings.

@@ -1,6 +1,6 @@
 //
-//  SideStoreVisionApp.swift
-//  SideStoreVision
+//  LocalDeployApp.swift
+//  LocalDeploy
 //
 //  visionOS-native entry point. This is a separate app target that lives
 //  alongside the iOS SideStore project; the iOS xcodeproj is not modified
@@ -10,7 +10,7 @@
 import SwiftUI
 
 @main
-struct SideStoreVisionApp: SwiftUI.App {
+struct LocalDeployApp: SwiftUI.App {
     var body: some Scene {
         WindowGroup {
             ContentView()

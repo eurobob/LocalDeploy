@@ -1,6 +1,6 @@
 //
 //  SourceFetcher.swift
-//  SideStoreVision
+//  LocalDeploy
 //
 //  Fetches + decodes a SideStore source feed. Lives outside AltStoreCore
 //  for now so the visionOS target builds standalone. The expected schema is

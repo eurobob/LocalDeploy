@@ -1,6 +1,6 @@
 //
 //  Source.swift
-//  SideStoreVision
+//  LocalDeploy
 //
 //  Minimal Codable mirror of the SideStore/AltStore source-feed schema
 //  (apps-v2.json). This intentionally lives outside AltStoreCore for now —

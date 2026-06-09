@@ -1,8 +1,8 @@
-# SideStoreVision — Bootstrap (cross-platform install) status
+# LocalDeploy — Bootstrap (cross-platform install) status
 
 ## TL;DR
 
-**Cross-platform Wi-Fi install of a SideStoreVision IPA onto Apple Vision Pro
+**Cross-platform Wi-Fi install of a LocalDeploy IPA onto Apple Vision Pro
 is feasible today with existing tooling.** Verified end-to-end on Mac over
 Wi-Fi only (no USB at any point, no dev strap). The pieces:
 
@@ -15,15 +15,15 @@ Wi-Fi only (no USB at any point, no dev strap). The pieces:
 - libimobiledevice + pymobiledevice3 are the *same Python/C code* on Mac /
   Windows / Linux.
 
-The remaining work for an end-user-friendly SideStoreVision installer is
+The remaining work for an end-user-friendly LocalDeploy installer is
 **IPA re-signing on the host**, not device protocol work.
 
 ## Verified on Mac over Wi-Fi only
 
 ### Install pipeline — works
 ```
-$ pymobiledevice3 apps install SideStoreVision.ipa --udid 00008112-0001605A1EC1A01E
-→ uploads to /var/installd/.../staging/temp.../Payload/SideStoreVision.app
+$ pymobiledevice3 apps install LocalDeploy.ipa --udid 00008112-0001605A1EC1A01E
+→ uploads to /var/installd/.../staging/temp.../Payload/LocalDeploy.app
 → AppInstallError: ApplicationVerificationFailed
   (0xe800801c "No code signature found.")
 ```
@@ -68,7 +68,7 @@ ProductVersion: 26.3.1
 
 ## End-user install flow on Mac / Windows / Linux
 
-This is the flow a Phosphor / SideStoreVision distribution would walk users
+This is the flow a Phosphor / LocalDeploy distribution would walk users
 through:
 
 ```
@@ -91,11 +91,11 @@ idevicepair -w pair -u <UDID>
 # is saved to ~/.config/libimobiledevice/ on Linux, equivalent on Win/Mac.
 
 # 4. Re-sign and install:
-sidestorevision-installer SideStoreVision.ipa --apple-id you@example.com
+sidestorevision-installer LocalDeploy.ipa --apple-id you@example.com
 # (this wraps the IPA-signing step + ideviceinstaller / pmd3 install)
 ```
 
-After this initial bootstrap, SideStoreVision on the Vision Pro takes over
+After this initial bootstrap, LocalDeploy on the Vision Pro takes over
 its own 7-day refresh cycle — same shape as SideStore on iOS.
 
 ## What's actually still needed (build, not protocol)
@@ -115,7 +115,7 @@ its own 7-day refresh cycle — same shape as SideStore on iOS.
    - Walks user through the Settings-side pair-mode toggle
    - Drives `idevicepair -w pair` + PIN entry
    - Authenticates Apple ID, fetches dev cert
-   - Re-signs SideStoreVision.ipa
+   - Re-signs LocalDeploy.ipa
    - Pushes via `installation_proxy`
    - Hands off to the on-device app for refresh
 

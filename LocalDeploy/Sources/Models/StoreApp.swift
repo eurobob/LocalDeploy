@@ -1,6 +1,6 @@
 //
 //  StoreApp.swift
-//  SideStoreVision
+//  LocalDeploy
 //
 //  Minimal Codable mirror of an app entry in apps-v2.json. Decodes both
 //  the legacy single-version layout and the v2 release-channels layout to

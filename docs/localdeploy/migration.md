@@ -10,6 +10,6 @@ This repository is the fresh SideStore-derived home for LocalDeploy. The first m
 
 ## Current Boundary
 
-The builder is in this repo, but it is still a host-verifiable migration slice. The next step is to expose the same build-plan model inside the SideStoreVision app target, then connect artifact output to the existing SideStore signing/provisioning/install machinery.
+The builder is in this repo, but it is still a host-verifiable migration slice. The next step is to expose the same build-plan model inside the LocalDeploy app target, then connect artifact output to the existing SideStore signing/provisioning/install machinery.
 
 The product direction is one visionOS app that builds and installs. Dylib/plugin loading remains secondary research, not the deployment target.

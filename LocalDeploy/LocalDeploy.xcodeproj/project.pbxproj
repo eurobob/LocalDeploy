@@ -6,10 +6,14 @@
 	objectVersion = 73;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F10000000000000000000003 /* LocalDeployCore in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002 /* LocalDeployCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
-		F00000000000000000000003 /* SideStoreVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SideStoreVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000000000000000000003 /* LocalDeploy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocalDeploy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F00000000000000000000009 /* SideStoreVision.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SideStoreVision.entitlements; sourceTree = "<group>"; };
+		F00000000000000000000009 /* LocalDeploy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LocalDeploy.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -22,19 +26,20 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F10000000000000000000003 /* LocalDeployCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		F00000000000000000000004 /* SideStoreVision */ = {
+		F00000000000000000000004 /* LocalDeploy */ = {
 			isa = PBXGroup;
 			children = (
 				F00000000000000000000006 /* Sources */,
 				F00000000000000000000007 /* Resources */,
 				F00000000000000000000008 /* Info.plist */,
-				F00000000000000000000009 /* SideStoreVision.entitlements */,
+				F00000000000000000000009 /* LocalDeploy.entitlements */,
 				F00000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -42,7 +47,7 @@
 		F00000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000003 /* SideStoreVision.app */,
+				F00000000000000000000003 /* LocalDeploy.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -50,9 +55,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		F00000000000000000000002 /* SideStoreVision */ = {
+		F00000000000000000000002 /* LocalDeploy */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F0000000000000000000000E /* Build configuration list for PBXNativeTarget "SideStoreVision" */;
+			buildConfigurationList = F0000000000000000000000E /* Build configuration list for PBXNativeTarget "LocalDeploy" */;
 			buildPhases = (
 				F0000000000000000000000A /* Sources */,
 				F0000000000000000000000C /* Frameworks */,
@@ -66,9 +71,12 @@
 				F00000000000000000000006 /* Sources */,
 				F00000000000000000000007 /* Resources */,
 			);
-			name = SideStoreVision;
-			productName = SideStoreVision;
-			productReference = F00000000000000000000003 /* SideStoreVision.app */;
+			name = LocalDeploy;
+			packageProductDependencies = (
+				F10000000000000000000002 /* LocalDeployCore */,
+			);
+			productName = LocalDeploy;
+			productReference = F00000000000000000000003 /* LocalDeploy.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -86,7 +94,7 @@
 					};
 				};
 			};
-			buildConfigurationList = F0000000000000000000000D /* Build configuration list for PBXProject "SideStoreVision" */;
+			buildConfigurationList = F0000000000000000000000D /* Build configuration list for PBXProject "LocalDeploy" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -95,12 +103,15 @@
 			);
 			mainGroup = F00000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */,
+			);
 			preferredProjectObjectVersion = 73;
 			productRefGroup = F00000000000000000000005 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				F00000000000000000000002 /* SideStoreVision */,
+				F00000000000000000000002 /* LocalDeploy */,
 			);
 		};
 /* End PBXProject section */
@@ -249,7 +260,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = SideStoreVision.entitlements;
+				CODE_SIGN_ENTITLEMENTS = LocalDeploy.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
@@ -261,7 +272,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaoticdigital.SideStoreVision;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chaoticdigital.LocalDeploy;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "xrsimulator xros";
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -277,7 +288,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = SideStoreVision.entitlements;
+				CODE_SIGN_ENTITLEMENTS = LocalDeploy.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
@@ -289,7 +300,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaoticdigital.SideStoreVision;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chaoticdigital.LocalDeploy;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "xrsimulator xros";
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -303,7 +314,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		F0000000000000000000000D /* Build configuration list for PBXProject "SideStoreVision" */ = {
+		F0000000000000000000000D /* Build configuration list for PBXProject "LocalDeploy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F0000000000000000000000F /* Debug */,
@@ -312,7 +323,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F0000000000000000000000E /* Build configuration list for PBXNativeTarget "SideStoreVision" */ = {
+		F0000000000000000000000E /* Build configuration list for PBXNativeTarget "LocalDeploy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F00000000000000000000011 /* Debug */,
@@ -322,6 +333,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../LocalDeployBuilder;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F10000000000000000000002 /* LocalDeployCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F10000000000000000000001 /* XCLocalSwiftPackageReference "../LocalDeployBuilder" */;
+			productName = LocalDeployCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F00000000000000000000001 /* Project object */;
 }

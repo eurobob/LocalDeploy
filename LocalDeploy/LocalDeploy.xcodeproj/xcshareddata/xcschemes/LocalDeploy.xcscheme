@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "F00000000000000000000002"
-               BuildableName = "SideStoreVision.app"
-               BlueprintName = "SideStoreVision"
-               ReferencedContainer = "container:SideStoreVision.xcodeproj">
+               BuildableName = "LocalDeploy.app"
+               BlueprintName = "LocalDeploy"
+               ReferencedContainer = "container:LocalDeploy.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -44,9 +44,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F00000000000000000000002"
-            BuildableName = "SideStoreVision.app"
-            BlueprintName = "SideStoreVision"
-            ReferencedContainer = "container:SideStoreVision.xcodeproj">
+            BuildableName = "LocalDeploy.app"
+            BlueprintName = "LocalDeploy"
+            ReferencedContainer = "container:LocalDeploy.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -61,9 +61,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F00000000000000000000002"
-            BuildableName = "SideStoreVision.app"
-            BlueprintName = "SideStoreVision"
-            ReferencedContainer = "container:SideStoreVision.xcodeproj">
+            BuildableName = "LocalDeploy.app"
+            BlueprintName = "LocalDeploy"
+            ReferencedContainer = "container:LocalDeploy.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

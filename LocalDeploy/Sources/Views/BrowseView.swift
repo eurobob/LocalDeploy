@@ -1,6 +1,6 @@
 //
 //  BrowseView.swift
-//  SideStoreVision
+//  LocalDeploy
 //
 //  Browse tab. Loads the SideStore source feed and renders a grid of app
 //  cards. visionOS-native styling — ornament toolbar, hover lift, glass
