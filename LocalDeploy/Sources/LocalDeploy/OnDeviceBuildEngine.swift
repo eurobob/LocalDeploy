@@ -6,6 +6,7 @@ struct OnDeviceBuildEngine {
     private let fileManager = FileManager.default
     private let runtimeStore = CompilerRuntimeStore()
     private let runtimeInvoker = CompilerRuntimeInvoker()
+    private let ipaArchiveWriter = IPAArchiveWriter()
 
     func build(from archive: ImportedArchiveSummary) throws -> OnDeviceBuildResult {
         let startedAt = Date()
@@ -56,57 +57,61 @@ struct OnDeviceBuildEngine {
             )
         )
 
+        var ipaURL: URL?
         if let runtime = runtimeStore.currentRuntime() {
             stages.append(
                 runtime.platform.canLoadInCurrentProcess
                     ? .succeeded(
-                        "Compiler Runtime",
+                        "Compiler Backend",
                         "\(runtime.executableURL.lastPathComponent) is \(runtime.platform.platformName) \(runtime.platform.minimumOS)."
                     )
                     : .blocked(
-                        "Compiler Runtime",
+                        "Compiler Backend",
                         "\(runtime.executableURL.lastPathComponent) is \(runtime.platform.platformName), not loadable here."
                     )
             )
 
-            let compileResult = runtimeInvoker.compile(
-                runtime: runtime,
-                planURL: planURL,
-                workspaceURL: projectRoot,
-                appBundleURL: appURL,
-                diagnosticsURL: diagnosticsURL
-            )
+            if runtime.platform.canLoadInCurrentProcess {
+                let compileResult = runtimeInvoker.compile(
+                    runtime: runtime,
+                    planURL: planURL,
+                    workspaceURL: projectRoot,
+                    appBundleURL: appURL,
+                    diagnosticsURL: diagnosticsURL
+                )
 
-            switch compileResult {
-            case let .succeeded(message):
-                stages.append(.succeeded("Compile", message))
-            case let .blocked(message):
-                stages.append(.blocked("Compile", message))
-            case let .failed(message):
-                stages.append(.failed("Compile", message))
+                switch compileResult {
+                case let .succeeded(message):
+                    stages.append(.succeeded("Compile", message))
+                case let .blocked(message):
+                    stages.append(.blocked("Compile", message))
+                case let .failed(message):
+                    stages.append(.failed("Compile", message))
+                }
             }
         } else {
             stages.append(
                 .blocked(
-                    "Compiler Runtime",
-                    "Import a ZIP containing CompilerCore.framework/CompilerCore or libCompilerCore.dylib."
+                    "Compiler Backend",
+                    "This build does not include a visionOS-callable Swift compiler backend yet."
                 )
             )
-            stages.append(.blocked("Compile", "Waiting for a visionOS-callable compiler runtime."))
         }
 
         if fileManager.fileExists(atPath: executableURL.path) {
+            let packagedIPAURL = buildDirectory.appendingPathComponent("\(target.productName).ipa")
+            try ipaArchiveWriter.writeIPA(appBundleURL: appURL, to: packagedIPAURL)
+            ipaURL = packagedIPAURL
             stages.append(
-                .blocked(
-                    "Sign And Package",
-                    "Compiled executable exists; developer signing and IPA packaging are next."
+                .succeeded(
+                    "Package",
+                    "Created \(packagedIPAURL.lastPathComponent)."
                 )
             )
-        } else {
             stages.append(
                 .blocked(
-                    "Sign And Package",
-                    "Waiting for a compiled executable before signing and IPA packaging."
+                    "Sign And Install",
+                    "Compiled IPA exists; SideStore signing/install handoff is next."
                 )
             )
         }
@@ -119,7 +124,7 @@ struct OnDeviceBuildEngine {
             bundleIdentifier: target.bundleIdentifier,
             buildDirectory: buildDirectory,
             appBundleURL: appURL,
-            ipaURL: nil,
+            ipaURL: ipaURL,
             stages: stages
         )
     }
